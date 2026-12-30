@@ -1,68 +1,30 @@
-'use strict';
 
-
-
-// element toggle function
-const elementToggleFunc = function (elem) { elem.classList.toggle("active"); }
-
-
-
-// sidebar variables
-const sidebar = document.querySelector("[data-sidebar]");
-const sidebarBtn = document.querySelector("[data-sidebar-btn]");
-
-// sidebar toggle functionality for mobile
-sidebarBtn.addEventListener("click", function () { elementToggleFunc(sidebar); });
-
-
-
-// testimonials variables
-const modalContainer = document.querySelector("[data-modal-container]");
-const modalCloseBtn = document.querySelector("[data-modal-close-btn]");
-const overlay = document.querySelector("[data-overlay]");
-
-// modal variable
-const modalImg = document.querySelector("[data-modal-img]");
-const modalTitle = document.querySelector("[data-modal-title]");
-const modalText = document.querySelector("[data-modal-text]");
-
-// contact form variables
-const form = document.querySelector("[data-form]");
-const formInputs = document.querySelectorAll("[data-form-input]");
-const formBtn = document.querySelector("[data-form-btn]");
-
-// add event to all form input field
-for (let i = 0; i < formInputs.length; i++) {
-  formInputs[i].addEventListener("input", function () {
-
-    // check form validation
-    if (form.checkValidity()) {
-      formBtn.removeAttribute("disabled");
-    } else {
-      formBtn.setAttribute("disabled", "");
-    }
-
-  });
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const word=document.querySelector('.word'),buddy=document.querySelector('.buddy')
+let playing=[]
+function syncMotion(){
+  word.disabled=buddy.disabled=reduce.matches
+  if(reduce.matches) playing.forEach(a=>a.cancel())
 }
-
-// page navigation variables
-const navigationLinks = document.querySelectorAll("[data-nav-link]");
-const pages = document.querySelectorAll("[data-page]");
-
-// add event to all nav link
-for (let i = 0; i < navigationLinks.length; i++) {
-  navigationLinks[i].addEventListener("click", function () {
-
-    for (let i = 0; i < pages.length; i++) {
-      if (this.innerHTML.toLowerCase() === pages[i].dataset.page) {
-        pages[i].classList.add("active");
-        navigationLinks[i].classList.add("active");
-        window.scrollTo(0, 0);
-      } else {
-        pages[i].classList.remove("active");
-        navigationLinks[i].classList.remove("active");
-      }
-    }
-
-  });
+syncMotion()
+reduce.addEventListener('change',syncMotion)
+function greet(reverse){
+  if(reduce.matches||playing.some(a=>a.playState==='running'))return
+  playing=[]
+  function move(el,frames,duration,delay=0){
+    playing.push(el.animate(frames.map(transform=>({transform,easing:'ease-in-out'})),{duration,delay}))
+  }
+  let letters=Array.from(word.children)
+  if(reverse)letters.reverse()
+  letters.forEach((el,i)=>{
+    const base=el.tagName==='svg'?'translateY(.045em) ':''
+    move(el,['translateY(0)','translateY(-.1em) rotate(-4deg)','translateY(.018em)','translateY(0)'].map(f=>base+f),530,i*58+(reverse?180:0))
+  })
+  move(buddy.querySelector('.look'),['translateX(0)','translateX(-9px)','translateX(-9px)','translateX(-9px)','translateX(0)'],1150)
+  move(buddy.querySelector('.hand'),['rotate(0deg)','rotate(-12deg)','rotate(9deg)','rotate(-9deg)','rotate(6deg)','rotate(0deg)'],980,reverse?0:240)
 }
+for(const el of [word,buddy,document.querySelector('.logo')]){
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')greet(el===buddy)})
+  el.addEventListener('click',()=>greet(el===buddy))
+}
+const modal=document.querySelector('dialog');modal.querySelector('img').src=document.querySelector('.shot img').src;document.querySelector('.shot').onclick=()=>modal.showModal();modal.onclick=()=>modal.close()
